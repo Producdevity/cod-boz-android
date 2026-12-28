@@ -37,6 +37,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Install CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.31.6"
+
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
@@ -46,7 +49,7 @@ jobs:
         run: |
           ./gradlew :app:externalNativeBuildDebug
           cmake -S native -B build/codeql -DCMAKE_BUILD_TYPE=Debug
-          cmake --build build/codeql --parallel
+          cmake --build build/codeql --parallel 4
 
       - name: Build Kotlin
         if: matrix.language == 'java-kotlin'

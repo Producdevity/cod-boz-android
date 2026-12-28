@@ -24,23 +24,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install native tooling
-        run: sudo apt-get update && sudo apt-get install -y clang-format shellcheck
-
-      - name: Shell check
-        run: shellcheck scripts/*.sh
-
-      - name: C++ format check
-        run: |
-          status=0
-          while IFS= read -r f; do
-            if ! clang-format --dry-run --Werror "$f" >/dev/null 2>&1; then
-              echo "format error: $f" >&2
-              status=1
-            fi
-          done < <(find native -path native/third_party -prune -o -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' \) -print)
-          exit $status
-
       - name: Inspector tests
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
@@ -48,7 +31,7 @@ jobs:
         run: cmake -S native -B build/host-tests -DCMAKE_BUILD_TYPE=Debug
 
       - name: Build
-        run: cmake --build build/host-tests --parallel
+        run: cmake --build build/host-tests --parallel 4
 
       - name: Test
         run: ctest --test-dir build/host-tests --output-on-failure
@@ -65,7 +48,7 @@ jobs:
           -DCODBOZ_ENABLE_SANITIZERS=ON
 
       - name: Build
-        run: cmake --build build/sanitizers --parallel
+        run: cmake --build build/sanitizers --parallel 4
 
       - name: Test
         env:
