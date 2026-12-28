@@ -316,4 +316,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except (KeyError, OSError, RuntimeError, TypeError, ValueError, zipfile.BadZipFile) as error:
         print(f"inspect-source-apk: {error}", file=sys.stderr)
-        raise SystemExit(2)
+        raise SystemExit(2) from error
