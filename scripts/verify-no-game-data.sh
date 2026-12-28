@@ -12,14 +12,14 @@ shopt -s nocasematch
 while IFS= read -r path; do
   [[ -n "$path" ]] || continue
   case "$path" in
-    *.apk|*.aab|*.s3e|*.s3e.unpacked|*.dz)
+    *.apk | *.aab | *.s3e | *.s3e.unpacked | *.dz)
       echo "FAIL  proprietary game payload in repository: $path" >&2
       status=1
       ;;
   esac
 done < <(git ls-files --cached --others --exclude-standard)
 
-if (( status == 0 )); then
+if ((status == 0)); then
   echo "ok    no proprietary game payloads in repository"
 fi
 exit "$status"

@@ -1,11 +1,10 @@
 import importlib.util
 import os
-from pathlib import Path
 import struct
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
-
 
 SCRIPT = Path(__file__).resolve().parent.parent / "inspect-source-apk.py"
 SPEC = importlib.util.spec_from_file_location("inspect_source_apk", SCRIPT)
@@ -101,9 +100,7 @@ class InspectSourceApkTest(unittest.TestCase):
                 "components": [{"type": "activity", "name": "com.example.game.Main"}],
             },
             "signing": {"certificate_sha256": "certificate"},
-            "native_libraries": [
-                {"abi": "armeabi", "class_bits": 32, "architecture": "ARM"}
-            ],
+            "native_libraries": [{"abi": "armeabi", "class_bits": 32, "architecture": "ARM"}],
             "guest": {
                 "arch": 268,
                 "packed_size": 1,

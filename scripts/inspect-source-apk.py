@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import struct
@@ -12,7 +11,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ElementTree
 import zipfile
-
+from pathlib import Path
 
 ANDROID_NAMESPACE = "{http://schemas.android.com/apk/res/android}"
 COMPONENT_TYPES = ("activity", "activity-alias", "service", "receiver", "provider")
@@ -185,9 +184,7 @@ def profile_checks(report: dict, profile: dict) -> dict:
     import_descriptor_path = Path(__file__).resolve().parent.parent / "native/bridge/imports.json"
     import_descriptor = json.loads(import_descriptor_path.read_text())
     found_imports = report["guest"]["imports"]
-    found_import_digest = hashlib.sha256(
-        ("\n".join(found_imports) + "\n").encode()
-    ).hexdigest()
+    found_import_digest = hashlib.sha256(("\n".join(found_imports) + "\n").encode()).hexdigest()
     checks = {
         "apk_sha256": report["source"]["sha256"] == source["sha256"],
         "manifest_package": report["manifest"]["package"] == source["package"],
@@ -201,9 +198,7 @@ def profile_checks(report: dict, profile: dict) -> dict:
         ),
         "native_libraries_arm32": bool(libraries)
         and all(
-            item["abi"] == "armeabi"
-            and item["class_bits"] == 32
-            and item["architecture"] == "ARM"
+            item["abi"] == "armeabi" and item["class_bits"] == 32 and item["architecture"] == "ARM"
             for item in libraries
         ),
         "guest_architecture": report["guest"]["arch"] == guest["s3e_arch"],
@@ -220,8 +215,7 @@ def profile_checks(report: dict, profile: dict) -> dict:
         "resource_base_url": report["guest"]["resource_base_url"] == resources["base_url"],
         "resource_archives": found_archives == expected_archives
         and all(
-            item["guest_string_occurrences"] > 0
-            for item in report["guest"]["resource_archives"]
+            item["guest_string_occurrences"] > 0 for item in report["guest"]["resource_archives"]
         ),
         "extension_hashes": found_extensions == expected_extensions,
     }
@@ -278,9 +272,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument(
         "--profile", type=Path, default=repository / "config" / "source-profile.json"
     )
-    parser.add_argument(
-        "--native-inspector", type=Path, default=default_inspector
-    )
+    parser.add_argument("--native-inspector", type=Path, default=default_inspector)
     return parser.parse_args()
 
 

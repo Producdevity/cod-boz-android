@@ -8,8 +8,14 @@ if [[ "${1:-}" == "--unsigned" ]]; then
 fi
 
 apk="${1:?usage: $0 [--unsigned] <app.apk>}"
-[[ -f "$apk" ]] || { echo "apk not found: $apk" >&2; exit 2; }
-command -v unzip >/dev/null || { echo "unzip not found" >&2; exit 2; }
+[[ -f "$apk" ]] || {
+  echo "apk not found: $apk" >&2
+  exit 2
+}
+command -v unzip >/dev/null || {
+  echo "unzip not found" >&2
+  exit 2
+}
 
 sdk_roots=()
 [[ -n "${ANDROID_SDK_ROOT:-}" ]] && sdk_roots+=("$ANDROID_SDK_ROOT")
@@ -32,8 +38,8 @@ version_is_newer() {
   for index in 0 1 2 3; do
     candidate_part="${candidate_parts[$index]:-0}"
     current_part="${current_parts[$index]:-0}"
-    (( 10#$candidate_part > 10#$current_part )) && return 0
-    (( 10#$candidate_part < 10#$current_part )) && return 1
+    ((10#$candidate_part > 10#$current_part)) && return 0
+    ((10#$candidate_part < 10#$current_part)) && return 1
   done
   return 1
 }
@@ -42,8 +48,8 @@ for sdk_root in "${sdk_roots[@]}"; do
   for candidate in "$sdk_root"/build-tools/*; do
     revision="$(awk -F= '/^Pkg.Revision[[:space:]]*=/{gsub(/[[:space:]]/, "", $2); print $2}' "$candidate/source.properties" 2>/dev/null || true)"
     if [[ -x "$candidate/zipalign" && -x "$candidate/apksigner" &&
-          "$revision" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]] &&
-       { [[ -z "$build_tools_revision" ]] || version_is_newer "$revision" "$build_tools_revision"; }; then
+      "$revision" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]] &&
+      { [[ -z "$build_tools_revision" ]] || version_is_newer "$revision" "$build_tools_revision"; }; then
       build_tools="$candidate"
       build_tools_revision="$revision"
     fi
@@ -51,7 +57,7 @@ for sdk_root in "${sdk_roots[@]}"; do
   for candidate in "$sdk_root"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-readelf; do
     revision="$(awk -F= '/^Pkg.Revision[[:space:]]*=/{gsub(/[[:space:]]/, "", $2); print $2}' "${candidate%%/toolchains/*}/source.properties" 2>/dev/null || true)"
     if [[ -x "$candidate" && "$revision" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]] &&
-       { [[ -z "$ndk_revision" ]] || version_is_newer "$revision" "$ndk_revision"; }; then
+      { [[ -z "$ndk_revision" ]] || version_is_newer "$revision" "$ndk_revision"; }; then
       readelf="$candidate"
       ndk_revision="$revision"
     fi
@@ -65,7 +71,10 @@ done
 if [[ -z "$readelf" ]]; then
   readelf="$(command -v llvm-readelf || command -v readelf || true)"
 fi
-[[ -n "$readelf" ]] || { echo "llvm-readelf or readelf not found" >&2; exit 2; }
+[[ -n "$readelf" ]] || {
+  echo "llvm-readelf or readelf not found" >&2
+  exit 2
+}
 
 entries="$(unzip -Z1 "$apk")"
 status=0
@@ -119,7 +128,7 @@ while IFS= read -r entry; do
   failed=0
 
   if ! grep -Eq 'Class:[[:space:]]+ELF64' <<<"$elf_header" ||
-     ! grep -Eq 'Machine:[[:space:]]+AArch64' <<<"$elf_header"; then
+    ! grep -Eq 'Machine:[[:space:]]+AArch64' <<<"$elf_header"; then
     echo "FAIL  $entry is not an ELF64 AArch64 library" >&2
     failed=1
   fi
@@ -130,7 +139,7 @@ while IFS= read -r entry; do
       failed=1
       continue
     fi
-    if (( alignment < 0x4000 || alignment % 0x4000 != 0 )); then
+    if ((alignment < 0x4000 || alignment % 0x4000 != 0)); then
       echo "FAIL  $entry has a LOAD alignment below 16 KiB: $alignment" >&2
       failed=1
     fi
@@ -149,19 +158,19 @@ while IFS= read -r entry; do
     failed=1
   fi
   if awk '/^[[:space:]]*LOAD / && /W/ && /E/ {found=1} END {exit !found}' \
-      <<<"$program_headers"; then
+    <<<"$program_headers"; then
     echo "FAIL  $entry has a writable-executable LOAD segment" >&2
     failed=1
   fi
 
-  if (( failed )); then
+  if ((failed)); then
     status=1
   else
     echo "ok    $entry (ELF64, AArch64, 16 KiB, RELRO, NOW, NX)"
   fi
 done <<<"$entries"
 
-if (( library_count == 0 )); then
+if ((library_count == 0)); then
   echo "FAIL  no native libraries in APK" >&2
   status=1
 fi
@@ -173,7 +182,7 @@ else
   status=1
 fi
 
-if (( unsigned )); then
+if ((unsigned)); then
   if "$build_tools/apksigner" verify "$apk" >/dev/null 2>&1; then
     echo "FAIL  unsigned APK unexpectedly has a valid signature" >&2
     status=1
