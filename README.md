@@ -41,6 +41,10 @@ CMake 3.31.6.
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 Release signing is documented in [docs/release.md](docs/release.md).
 
+Install [pre-commit](https://pre-commit.com) and run `pre-commit install` once.
+It formats and lints C++, shell and Python in each commit, and
+`pre-commit run --all-files` checks the whole repository. Spotless formats Kotlin.
+
 ## Testing
 
 Run the native host suite with:

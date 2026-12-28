@@ -18,6 +18,13 @@ indent_size = 4
 indent_style = space
 indent_size = 2
 
+[*.sh]
+switch_case_indent = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+
 [*.bat]
 end_of_line = crlf
 
