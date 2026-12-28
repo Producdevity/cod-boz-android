@@ -53,6 +53,6 @@ jobs:
 
       - name: Build Kotlin
         if: matrix.language == 'java-kotlin'
-        run: ./gradlew :app:compileDebugKotlin
+        run: ./gradlew :app:compileDebugKotlin --no-build-cache --rerun-tasks
 
       - uses: github/codeql-action/analyze@v4
