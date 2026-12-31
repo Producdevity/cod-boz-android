@@ -1859,7 +1859,7 @@ void Runtime::registerHandlers() {
                                                                 : config_.deviceModel.c_str();
             break;
         case 0x19:
-            s = "00000000000000000000000000000000";
+            s = config_.deviceId.c_str();
             break;
         default:
             s = "";

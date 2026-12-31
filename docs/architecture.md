@@ -106,6 +106,9 @@ trap.
   callbacks. API 34 and later track live service information through
   `ServiceInfoCallback`; earlier releases use one-shot resolution. TXT updates
   are coalesced to avoid re-registering every frame.
+- The server keeps one account per device ID. The first game start creates a
+  random ID and stores it in app-private storage, so clearing the app data or
+  reinstalling the app creates a new account.
 
 ## Import and preparation
 

@@ -12,6 +12,7 @@
 #include "loader/source_profile.hpp"
 #include "network/android_nsd_backend.hpp"
 #include "runtime.hpp"
+#include "s3e/device_id.hpp"
 #include "s3e/display.hpp"
 
 #include <algorithm>
@@ -525,6 +526,8 @@ extern "C" JNIEXPORT jboolean JNICALL Java_dev_producdevity_codboz_NativeRuntime
 #endif
                 cfg.xperiaControls = xperiaControls;
                 cfg.deviceModel = model.empty() ? "Android" : model;
+                cfg.deviceId = codboz::loadOrCreateDeviceId(
+                    (std::filesystem::path(root).parent_path() / "device-id").string());
                 cfg.display = display;
                 cfg.progressCallback = [session,
                                         &reportWriter](const codboz::Runtime::Progress &progress) {
