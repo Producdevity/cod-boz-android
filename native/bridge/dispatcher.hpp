@@ -85,6 +85,7 @@ class Runtime {
         std::string saveRoot;
         std::string controlConfigPath;
         std::string deviceModel = "Android";
+        std::string deviceId;
         std::function<void(const Progress &)> progressCallback;
     };
 

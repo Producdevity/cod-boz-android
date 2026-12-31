@@ -72,6 +72,7 @@ int main() {
     touchMemory.mapRegion(0x1000, 0x1000);
     codboz::Runtime::Config touchConfig;
     touchConfig.deviceModel = "Pixel 10 Pro";
+    touchConfig.deviceId = "0123456789abcdef0123456789abcdef";
     codboz::Runtime touchRuntime(touchMemory, symbols, touchConfig);
     TestCpu cpu;
 
@@ -82,6 +83,7 @@ int main() {
     CHECK(cpu.reg(0) == 1);
     CHECK(deviceString(touchRuntime, touchMemory, cpu, 2) == "Pixel 10 Pro");
     CHECK(deviceString(touchRuntime, touchMemory, cpu, 0x15) == "Pixel 10 Pro");
+    CHECK(deviceString(touchRuntime, touchMemory, cpu, 0x19) == "0123456789abcdef0123456789abcdef");
 
     cpu.setReg(0, 0);
     touchRuntime.dispatch(codboz::importTrapAddress(kDeviceGetInt), cpu);

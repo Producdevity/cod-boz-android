@@ -27,6 +27,7 @@ set(HOST_TESTS
     runtime_display_test
     socket_system_test
     control_config_test
+    device_id_test
     input_mode_test
     controller_input_test
     controller_semantic_input_test

@@ -157,6 +157,7 @@ set(LOADER_SOURCES
     loader/dtrz_archive.cpp
     s3e/config.cpp
     s3e/control_config.cpp
+    s3e/device_id.cpp
     s3e/file_system.cpp
     game/codboz_player_name.cpp
 )
